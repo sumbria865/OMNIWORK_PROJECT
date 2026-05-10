@@ -53,7 +53,8 @@ const updateTaskStatus = async (req, res) => {
   try {
     const task = await taskService.updateTaskStatus(
       req.params.id,
-      req.body.status
+      req.body.status,
+      req.body.position
     )
     return successResponse(res, 'Task status updated successfully', { task })
   } catch (err) {

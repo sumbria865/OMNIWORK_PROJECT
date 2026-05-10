@@ -4,11 +4,7 @@ const { successResponse, errorResponse } = require('../utils/apiResponse.utils')
 const createExpense = async (req, res) => {
   try {
     const receiptUrl = req.file ? req.file.path : null
-    const expense = await expenseService.createExpense(
-      req.body,
-      req.user.id,
-      receiptUrl
-    )
+    const expense = await expenseService.createExpense(req.body, req.user.id, receiptUrl)
     return successResponse(res, 'Expense submitted successfully', { expense }, 201)
   } catch (err) {
     return errorResponse(res, err.message, err.statusCode || 500)
@@ -17,14 +13,8 @@ const createExpense = async (req, res) => {
 
 const getAllExpenses = async (req, res) => {
   try {
-    const { expenses, meta, totalAmount } = await expenseService.getAllExpenses(
-      req.query
-    )
-    return successResponse(res, 'Expenses fetched successfully', {
-      expenses,
-      meta,
-      totalAmount
-    })
+    const { expenses, meta, totalAmount } = await expenseService.getAllExpenses(req.query)
+    return successResponse(res, 'Expenses fetched successfully', { expenses, meta, totalAmount })
   } catch (err) {
     return errorResponse(res, err.message, 500)
   }
@@ -32,10 +22,7 @@ const getAllExpenses = async (req, res) => {
 
 const getMyExpenses = async (req, res) => {
   try {
-    const { expenses, meta } = await expenseService.getMyExpenses(
-      req.user.id,
-      req.query
-    )
+    const { expenses, meta } = await expenseService.getMyExpenses(req.user.id, req.query)
     return successResponse(res, 'My expenses fetched successfully', { expenses, meta })
   } catch (err) {
     return errorResponse(res, err.message, 500)
@@ -54,10 +41,7 @@ const getExpenseById = async (req, res) => {
 const approveExpense = async (req, res) => {
   try {
     const expense = await expenseService.updateExpenseStatus(
-      req.params.id,
-      'APPROVED',
-      req.user.id,
-      req.body.remarks
+      req.params.id, 'APPROVED', req.user.id, req.body.remarks
     )
     return successResponse(res, 'Expense approved successfully', { expense })
   } catch (err) {
@@ -68,10 +52,7 @@ const approveExpense = async (req, res) => {
 const rejectExpense = async (req, res) => {
   try {
     const expense = await expenseService.updateExpenseStatus(
-      req.params.id,
-      'REJECTED',
-      req.user.id,
-      req.body.remarks
+      req.params.id, 'REJECTED', req.user.id, req.body.remarks
     )
     return successResponse(res, 'Expense rejected successfully', { expense })
   } catch (err) {
@@ -79,13 +60,21 @@ const rejectExpense = async (req, res) => {
   }
 }
 
+// NEW: Mark approved expense as reimbursed (payment sent to employee)
+const reimburseExpense = async (req, res) => {
+  try {
+    const expense = await expenseService.reimburseExpense(
+      req.params.id, req.user.id, req.body.remarks
+    )
+    return successResponse(res, 'Expense marked as reimbursed. Employee notified by email.', { expense })
+  } catch (err) {
+    return errorResponse(res, err.message, err.statusCode || 500)
+  }
+}
+
 const deleteExpense = async (req, res) => {
   try {
-    const result = await expenseService.deleteExpense(
-      req.params.id,
-      req.user.id,
-      req.user.role
-    )
+    const result = await expenseService.deleteExpense(req.params.id, req.user.id, req.user.role)
     return successResponse(res, result.message)
   } catch (err) {
     return errorResponse(res, err.message, err.statusCode || 500)
@@ -108,6 +97,7 @@ module.exports = {
   getExpenseById,
   approveExpense,
   rejectExpense,
+  reimburseExpense,
   deleteExpense,
   getExpenseSummary
 }

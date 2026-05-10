@@ -125,6 +125,7 @@ export const isValidPassword = (password: string): boolean => {
 }
 
 export const getPasswordStrength = (password: string): {
+  level: number
   label: string
   color: string
   width: string

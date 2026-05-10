@@ -4,6 +4,7 @@ import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import { formatDate } from '../../utils/formatDate'
 import { getAvatarUrl } from '../../utils/helpers'
+import SprintsTab from './SprintsTab'
 import {
   ArrowLeft,
   Plus,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import KanbanBoard from '../../components/kanban/KanbanBoard'
+import ProjectSettingsTab from './ProjectSettingsTab'
 
 interface Project {
   id: string
@@ -443,18 +445,11 @@ export default function ProjectDetail() {
         </div>
       )}
 
-      {activeTab === 'sprints' && (
-        <div className="card text-center py-12">
-          <p className="text-gray-500 text-sm">Sprint management coming soon</p>
-        </div>
-      )}
-
-      {activeTab === 'settings' && (
-        <div className="card text-center py-12">
-          <Settings size={32} className="text-gray-700 mx-auto mb-3" />
-          <p className="text-gray-500 text-sm">Project settings coming soon</p>
-        </div>
-      )}
+      {activeTab === 'sprints' && <SprintsTab projectId={project.id} />}
+{activeTab === 'settings' && (
+  <ProjectSettingsTab project={project} onProjectUpdated={fetchProject} />
+)}
+      
     </div>
   )
 }

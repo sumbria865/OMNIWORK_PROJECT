@@ -1,6 +1,7 @@
 const prisma = require('../config/database')
 const { getPagination, getPaginationMeta } = require('../utils/pagination.utils')
-const mlService = require('./mlClient')  // ← ADD THIS
+const mlService = require('./mlClient')
+const { getIO } = require('../config/socket')
 
 const createTask = async (data, userId) => {
 
@@ -46,6 +47,24 @@ const createTask = async (data, userId) => {
       _count:    { select: { comments: true, subTasks: true } }
     }
   })
+
+  // Emit real-time update for task creation
+  try {
+    const io = getIO()
+    if (task.assigneeId) {
+      io.to(`user_${task.assigneeId}`).emit('task_updated', {
+        task,
+        action: 'created'
+      })
+    }
+    io.emit('project_task_updated', {
+      projectId: task.projectId,
+      task,
+      action: 'created'
+    })
+  } catch (socketErr) {
+    console.warn('Socket emit failed (non-fatal):', socketErr.message)
+  }
 
   // Return ML insight alongside the task so the frontend can show it
   return { ...task, mlInsight: mlPriority }
@@ -176,7 +195,7 @@ const updateTask = async (id, data) => {
   return updated
 }
 
-const updateTaskStatus = async (id, status) => {
+const updateTaskStatus = async (id, status, position) => {
   const task = await prisma.task.findUnique({ where: { id } })
   if (!task) {
     const error = new Error('Task not found')
@@ -184,10 +203,61 @@ const updateTaskStatus = async (id, status) => {
     throw error
   }
 
-  return prisma.task.update({
+  const updatedTask = await prisma.task.update({
     where: { id },
-    data: { status, completedAt: status === 'DONE' ? new Date() : null }
+    data: { 
+      status, 
+      position: position ?? undefined,
+      completedAt: status === 'DONE' ? new Date() : null 
+    },
+    include: {
+      assignee: { select: { id: true, name: true } },
+      project: { select: { id: true, name: true } }
+    }
   })
+
+  // Emit real-time update
+  try {
+    const io = getIO()
+    console.log('Server: Emitting task_updated to user:', task.assigneeId)
+    io.to(`user_${task.assigneeId}`).emit('task_updated', {
+      task: updatedTask,
+      action: 'status_changed',
+      oldStatus: task.status,
+      newStatus: status
+    })
+    // Also emit to project members
+    console.log('Server: Emitting project_task_updated for project:', task.projectId)
+    io.emit('project_task_updated', {
+      projectId: task.projectId,
+      task: updatedTask,
+      action: 'status_changed'
+    })
+    // Also emit to all connected clients for testing
+    console.log('Server: Emitting task_status_changed to all clients')
+    io.emit('task_status_changed', {
+      task: updatedTask,
+      action: 'status_changed',
+      oldStatus: task.status,
+      newStatus: status
+    })
+    // Also emit to all users with admin/manager roles
+    console.log('Server: Emitting to all connected users')
+    io.sockets.sockets.forEach((socket) => {
+      if (socket.userRole === 'ADMIN' || socket.userRole === 'MANAGER') {
+        socket.emit('task_status_changed', {
+          task: updatedTask,
+          action: 'status_changed',
+          oldStatus: task.status,
+          newStatus: status
+        })
+      }
+    })
+  } catch (socketErr) {
+    console.warn('Socket emit failed (non-fatal):', socketErr.message)
+  }
+
+  return updatedTask
 }
 
 const deleteTask = async (id) => {

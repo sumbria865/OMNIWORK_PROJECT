@@ -6,6 +6,7 @@ const {
   getExpenseById,
   approveExpense,
   rejectExpense,
+  reimburseExpense,
   deleteExpense,
   getExpenseSummary
 } = require('../controllers/expense.controller')
@@ -23,22 +24,9 @@ router.get('/:id', getExpenseById)
 router.delete('/:id', deleteExpense)
 
 // Admin and manager routes
-router.get(
-  '/',
-  authorizeRoles('ADMIN', 'MANAGER'),
-  getAllExpenses
-)
-
-router.patch(
-  '/:id/approve',
-  authorizeRoles('ADMIN', 'MANAGER'),
-  approveExpense
-)
-
-router.patch(
-  '/:id/reject',
-  authorizeRoles('ADMIN', 'MANAGER'),
-  rejectExpense
-)
+router.get('/', authorizeRoles('ADMIN', 'MANAGER'), getAllExpenses)
+router.patch('/:id/approve', authorizeRoles('ADMIN', 'MANAGER'), approveExpense)
+router.patch('/:id/reject', authorizeRoles('ADMIN', 'MANAGER'), rejectExpense)
+router.patch('/:id/reimburse', authorizeRoles('ADMIN', 'MANAGER'), reimburseExpense)
 
 module.exports = router

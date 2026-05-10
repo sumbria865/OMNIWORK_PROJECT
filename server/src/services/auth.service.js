@@ -31,6 +31,24 @@ const register = async ({ name, email, password, role }) => {
     }
   })
 
+  // ✅ SAFE FIX: create employee ONLY if not exists
+  const existingEmployee = await prisma.employee.findUnique({
+    where: { userId: user.id }
+  })
+
+  if (!existingEmployee) {
+    await prisma.employee.create({
+      data: {
+        userId: user.id,
+        employeeCode: `EMP${Date.now()}`,
+        designation: "Employee",
+        department: "General",
+        dateOfJoining: new Date(),
+        documents: []
+      }
+    })
+  }
+
   const token = generateToken({ id: user.id, role: user.role })
 
   return { user, token }

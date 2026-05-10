@@ -17,6 +17,7 @@ import Analytics from '../pages/analytics/Analytics'
 import Plans from '../pages/payments/Plans'
 import Settings from '../pages/settings/Settings'
 import GoogleSuccess from '../pages/auth/GoogleSuccess'
+import Landing from '../pages/landing/Landing'   // ← ADD THIS
 
 
 const AppRouter = () => {
@@ -35,19 +36,25 @@ const AppRouter = () => {
 
   return (
     <Routes>
-      {/* Public routes */}
-      {/* Public routes */}
-<Route
-  path="/login"
-  element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />}
-/>
-<Route
-  path="/register"
-  element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Register />}
-/>
-<Route path="/auth/google/success" element={<GoogleSuccess />} />  {/* ← ADD THIS */}
 
-      {/* Protected routes wrapped with PageWrapper */}
+      {/* ── Landing page (public, "/" route) ── */}
+      <Route
+        path="/"
+        element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Landing />}
+      />
+
+      {/* ── Auth routes ── */}
+      <Route
+        path="/login"
+        element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />}
+      />
+      <Route
+        path="/register"
+        element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Register />}
+      />
+      <Route path="/auth/google/success" element={<GoogleSuccess />} />
+
+      {/* ── Protected routes wrapped with PageWrapper ── */}
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={
           <PageWrapper><Dashboard /></PageWrapper>
@@ -73,6 +80,9 @@ const AppRouter = () => {
         <Route path="/payments" element={
           <PageWrapper><Plans /></PageWrapper>
         } />
+        <Route path="/settings" element={
+          <PageWrapper><Settings /></PageWrapper>
+        } />
 
         {/* Admin and Manager only */}
         <Route element={<RoleRoute allowedRoles={['ADMIN', 'MANAGER']} />}>
@@ -82,18 +92,11 @@ const AppRouter = () => {
         </Route>
       </Route>
 
-      {/* Default redirect */}
-      <Route
-        path="/"
-        element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />}
-      />
+      {/* ── Catch-all ── */}
       <Route
         path="*"
-        element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />}
+        element={<Navigate to={isAuthenticated ? '/dashboard' : '/'} replace />}
       />
-      <Route path="/settings" element={
-  <PageWrapper><Settings /></PageWrapper>
-} />
 
     </Routes>
   )

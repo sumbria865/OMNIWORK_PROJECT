@@ -1,6 +1,7 @@
 const prisma = require('../config/database')
 const { getPagination, getPaginationMeta } = require('../utils/pagination.utils')
-const mlService = require('./mlClient')  // ← ADD THIS
+const mlService = require('./mlClient')
+const { getIO } = require('../config/socket')
 
 const createProject = async (data, userId) => {
   const project = await prisma.project.create({
@@ -24,6 +25,18 @@ const createProject = async (data, userId) => {
       _count: { select: { tasks: true, members: true } }
     }
   })
+
+  // Emit real-time update for project creation
+  try {
+    const io = getIO()
+    io.emit('project_created', {
+      project,
+      action: 'created'
+    })
+  } catch (socketErr) {
+    console.warn('Socket emit failed (non-fatal):', socketErr.message)
+  }
+
   return project
 }
 

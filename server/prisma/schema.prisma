@@ -161,9 +161,12 @@ model Expense {
   remarks      String?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+  reimbursedBy  String?
+  reimbursedAt  DateTime?
 
   // Relations
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
 
   @@map("expenses")
 }
@@ -390,7 +393,9 @@ model Message {
   readBy     String[]
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
-
+ isPinned  Boolean @default(false)
+ reactions Json[]  @default([])
+ replyToId String? @db.ObjectId
   // Relations
   room       ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
   sender     User     @relation(fields: [senderId], references: [id], onDelete: Cascade)

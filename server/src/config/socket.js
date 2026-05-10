@@ -29,13 +29,14 @@ const initSocket = (server) => {
     console.log(`User connected: ${socket.userId}`)
     socket.join(`user_${socket.userId}`)
 
+    socket.on('disconnect', (reason) => {
+      console.log(`User disconnected: ${socket.userId}, reason: ${reason}`)
+    })
+
     require('../sockets/chat.socket')(io, socket)
     require('../sockets/notification.socket')(io, socket)
     require('../sockets/presence.socket')(io, socket)
-
-    socket.on('disconnect', () => {
-      console.log(`User disconnected: ${socket.userId}`)
-    })
+    require('../sockets/task.socket')(io, socket)
   })
 }
 

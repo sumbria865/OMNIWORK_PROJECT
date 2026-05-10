@@ -351,7 +351,7 @@ export default function Navbar() {
               src={getAvatarUrl(user?.avatar || null, user?.name || 'User')}
               alt={user?.name}
               className="w-7 h-7 rounded-full object-cover ring-1"
-              style={{ ringColor: 'var(--surface-border)' }}
+              style={{ outline: '2px solid var(--surface-border)' }}
             />
             <div className="hidden sm:block text-left">
               <p className="text-xs font-medium leading-none" style={{ color: 'var(--text-primary)' }}>

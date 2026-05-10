@@ -19,12 +19,6 @@ declare global {
   interface Window {
     Razorpay: any
   }
-
-  interface ImportMeta {
-    readonly env: {
-      VITE_RAZORPAY_KEY_ID: string
-    }
-  }
 }
 
 interface Plan {
