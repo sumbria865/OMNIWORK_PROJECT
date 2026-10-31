@@ -426,58 +426,25 @@ export default function ExpenseForm() {
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
-            { label: 'Total Submitted', value: summary.total,      color: 'text-gray-300',  bg: 'bg-surface-muted' },
-            { label: 'Pending',         value: summary.pending,    color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
-            { label: 'Approved',        value: summary.approved,   color: 'text-green-400',  bg: 'bg-green-500/10' },
-            { label: 'Reimbursed',      value: summary.reimbursed, color: 'text-blue-400',   bg: 'bg-blue-500/10' },
+            { label: 'Total Submitted', value: summary.total,      sub: formatCurrency(summary.totalAmount),             color: 'text-gray-300',   bg: 'bg-surface-muted' },
+            { label: 'Pending',         value: summary.pending,    sub: '',                                               color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
+            { label: 'Approved',        value: summary.approved,   sub: formatCurrency(summary.approvedAmount),          color: 'text-green-400',  bg: 'bg-green-500/10' },
+            { label: 'Reimbursed',      value: summary.reimbursed, sub: formatCurrency(summary.reimbursedAmount || 0),   color: 'text-blue-400',   bg: 'bg-blue-500/10' },
           ].map((item, i) => (
             <div key={i} className="card space-y-2">
               <div className={`w-8 h-8 ${item.bg} rounded-lg flex items-center justify-center`}>
                 <Receipt size={14} className={item.color} />
               </div>
               <p className={`text-2xl font-bold ${item.color}`}>{item.value}</p>
-              <p className="text-gray-600 text-xs">{item.label}</p>
+              <p className="text-gray-600 text-xs">{item.label}{item.sub ? ` · ${item.sub}` : ''}</p>
             </div>
           ))}
-        </div>
-      )}
-
-      {summary && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="card flex items-center gap-4">
-            <div className="p-3 bg-brand-500/10 rounded-xl">
-              <DollarSign size={20} className="text-brand-400" />
-            </div>
-            <div>
-              <p className="text-gray-500 text-xs uppercase tracking-wider">Total Submitted</p>
-              <p className="text-2xl font-bold text-gray-100 mt-1">{formatCurrency(summary.totalAmount)}</p>
-            </div>
-          </div>
-          <div className="card flex items-center gap-4">
-            <div className="p-3 bg-green-500/10 rounded-xl">
-              <CheckCircle size={20} className="text-green-400" />
-            </div>
-            <div>
-              <p className="text-gray-500 text-xs uppercase tracking-wider">Approved Amount</p>
-              <p className="text-2xl font-bold text-green-400 mt-1">{formatCurrency(summary.approvedAmount)}</p>
-            </div>
-          </div>
-          <div className="card flex items-center gap-4">
-            <div className="p-3 bg-blue-500/10 rounded-xl">
-              <CreditCard size={20} className="text-blue-400" />
-            </div>
-            <div>
-              <p className="text-gray-500 text-xs uppercase tracking-wider">Amount Received</p>
-              <p className="text-2xl font-bold text-blue-400 mt-1">{formatCurrency(summary.reimbursedAmount || 0)}</p>
-            </div>
-          </div>
         </div>
       )}
 
       <div className="card">
         <div className="flex items-center justify-between mb-5">
           <h3 className="section-title">My Expenses</h3>
-          <Receipt size={16} className="text-gray-600" />
         </div>
 
         {expenses.length === 0 ? (

@@ -5,8 +5,8 @@ import { useSocket } from '../../context/SocketContext'
 import { formatTime, formatDate, getCurrentMonth, getCurrentYear } from '../../utils/formatDate'
 import { getAvatarUrl } from '../../utils/helpers'
 import {
-  Clock, CheckCircle, XCircle, AlertCircle, Calendar,
-  TrendingUp, Loader2, Users, ChevronLeft, ChevronRight,
+  Clock, CheckCircle, XCircle, AlertCircle,
+  Loader2, Users, ChevronLeft, ChevronRight,
   Pencil, X, Check
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -416,7 +416,7 @@ export default function AttendanceDashboard() {
               <span className="text-gray-400 text-sm font-medium">Today</span>
               <span className="text-gray-600 text-xs">{formatDate(new Date().toISOString())}</span>
             </div>
-            <div className="text-4xl font-bold text-white font-mono tracking-tight">
+            <div className="text-4xl font-bold text-gray-100 font-mono tracking-tight">
               {currentTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </div>
             <div className="flex items-center gap-4 text-sm flex-wrap">
@@ -460,11 +460,6 @@ export default function AttendanceDashboard() {
                 <span className="text-green-400 text-sm font-medium">Day Complete</span>
               </div>
             )}
-            {todayStatus?.attendance && (
-              <span className={`badge ${STATUS_BADGE[todayStatus.attendance.status]} self-center`}>
-                {todayStatus.attendance.status.replace('_', ' ')}
-              </span>
-            )}
           </div>
         </div>
       </div>
@@ -505,42 +500,32 @@ export default function AttendanceDashboard() {
                 style={{ width: `${summary.attendancePercentage}%` }}
               />
             </div>
-            <div className="flex justify-between text-xs text-gray-600">
-              <span>{summary.present + summary.late} of {summary.workingDays} working days</span>
-              <span>Avg {summary.avgWorkHours}h/day</span>
+            <p className="text-xs text-gray-600">
+              {summary.present + summary.late} of {summary.workingDays} working days · {summary.totalWorkHours}h total · avg {summary.avgWorkHours}h/day
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+              {[
+                { label: 'Present',  value: summary.present,  dot: 'bg-green-500'  },
+                { label: 'Late',     value: summary.late,     dot: 'bg-yellow-500' },
+                { label: 'Half day', value: summary.halfDay,  dot: 'bg-orange-500' },
+                { label: 'Absent',   value: summary.absent,   dot: 'bg-red-500'    },
+                { label: 'On leave', value: summary.onLeave,  dot: 'bg-blue-500'   },
+              ].map(item => (
+                <div key={item.label} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-hover border border-surface-border">
+                  <span className={`w-2 h-2 rounded-full ${item.dot}`} />
+                  <span className="text-gray-200 text-sm font-semibold">{item.value}</span>
+                  <span className="text-gray-600 text-xs">{item.label}</span>
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {[
-              { label: 'Present',    value: summary.present,        color: 'text-green-400',  bg: 'bg-green-500/10' },
-              { label: 'Late',       value: summary.late,           color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
-              { label: 'Half Day',   value: summary.halfDay,        color: 'text-orange-400', bg: 'bg-orange-500/10' },
-              { label: 'Absent',     value: summary.absent,         color: 'text-red-400',    bg: 'bg-red-500/10' },
-              { label: 'On Leave',   value: summary.onLeave,        color: 'text-blue-400',   bg: 'bg-blue-500/10' },
-              { label: 'Total Hours',value: summary.totalWorkHours, color: 'text-brand-400',  bg: 'bg-brand-500/10' },
-            ].map((item, i) => (
-              <div key={i} className="card text-center space-y-2">
-                <div className={`w-10 h-10 ${item.bg} rounded-xl flex items-center justify-center mx-auto`}>
-                  <TrendingUp size={16} className={item.color} />
-                </div>
-                <p className={`text-2xl font-bold ${item.color}`}>{item.value}</p>
-                <p className="text-gray-600 text-xs">{item.label}</p>
-              </div>
-            ))}
-          </div>
         </>
       )}
 
       {/* Attendance history table */}
       <div className="card">
-        <div className="flex items-center justify-between mb-5">
-          <div>
-            <h3 className="section-title">Attendance History</h3>
-            <p className="text-gray-600 text-xs mt-1">{MONTH_NAMES[month - 1]} {year}</p>
-          </div>
-          <Calendar size={16} className="text-gray-600" />
-        </div>
+        <h3 className="section-title mb-5">Attendance History</h3>
 
         {records.length === 0 ? (
           <div className="text-center py-8">

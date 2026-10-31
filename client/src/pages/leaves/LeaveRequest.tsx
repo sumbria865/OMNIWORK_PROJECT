@@ -1,3 +1,4 @@
+import MLPredictionCard from '../../components/common/MLPredictionCard'
 import { useState, useEffect, JSX, useCallback } from 'react'
 import api from '../../services/api'
 import { formatDate } from '../../utils/formatDate'
@@ -368,23 +369,6 @@ function AdminPanel() {
           </button>
         </div>
 
-        {/* Status filter pills */}
-        <div className="flex flex-wrap gap-2 pb-3 border-b border-surface-border">
-          {(['ALL','PENDING','APPROVED','REJECTED','CANCELLED'] as const).map(f => (
-            <button
-              key={f}
-              onClick={() => setFilterStatus(f)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${
-                filterStatus === f
-                  ? 'bg-brand-500/20 border-brand-500/50 text-brand-400'
-                  : 'border-surface-border text-gray-500 hover:border-surface-muted hover:text-gray-400'
-              }`}
-            >
-              {f === 'ALL' ? `All (${counts.ALL})` : `${f.charAt(0)+f.slice(1).toLowerCase()} (${counts[f]})`}
-            </button>
-          ))}
-        </div>
-
         {/* Column headers */}
         <div className="hidden md:grid grid-cols-[1fr_120px_160px_100px_200px] gap-4 px-4 text-gray-600 text-xs uppercase tracking-wider font-medium">
           <span>Employee</span>
@@ -669,31 +653,15 @@ export default function LeaveRequest() {
                 <button onClick={fetchMyData} className="p-1.5 text-gray-600 hover:text-gray-400 hover:bg-surface-muted rounded-lg transition-colors" title="Refresh">
                   <RefreshCw size={13} />
                 </button>
-                <span className="text-gray-600 text-xs">{leaves.length} total</span>
+                {activeFilter !== 'ALL' ? (
+                  <button onClick={() => setActiveFilter('ALL')} className="text-xs text-brand-500 hover:text-brand-400 font-medium">
+                    {activeFilter.charAt(0) + activeFilter.slice(1).toLowerCase()} · Clear filter
+                  </button>
+                ) : (
+                  <span className="text-gray-600 text-xs">{leaves.length} total</span>
+                )}
               </div>
             </div>
-
-            {/* Filter pills */}
-            {leaves.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-4 pb-4 border-b border-surface-border">
-                {(['ALL','PENDING','APPROVED','REJECTED','CANCELLED'] as const).map(f => (
-                  <button
-                    key={f}
-                    onClick={() => setActiveFilter(f)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${
-                      activeFilter === f
-                        ? 'bg-brand-500/20 border-brand-500/50 text-brand-400'
-                        : 'border-surface-border text-gray-500 hover:border-surface-muted hover:text-gray-400'
-                    }`}
-                  >
-                    {f === 'ALL'
-                      ? `All (${leaves.length})`
-                      : `${f.charAt(0)+f.slice(1).toLowerCase()} (${counts[f as keyof typeof counts] ?? 0})`
-                    }
-                  </button>
-                ))}
-              </div>
-            )}
 
             {filteredLeaves.length === 0 ? (
               <div className="text-center py-12">
@@ -804,43 +772,17 @@ export default function LeaveRequest() {
             {/* ML Suggestion screen */}
             {mlSuggestion ? (
               <div className="p-6 space-y-4">
-                <div className="rounded-xl border p-4 space-y-3" style={{ backgroundColor: `${mlSuggestion.suggestion_color}12`, borderColor: `${mlSuggestion.suggestion_color}50` }}>
-                  <div className="flex items-center gap-2">
-                    <Brain size={18} style={{ color: mlSuggestion.suggestion_color }} />
-                    <span className="text-sm font-semibold text-gray-200">AI Approval Prediction</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span style={{ color: mlSuggestion.suggestion_color }}>{getSuggestionIcon(mlSuggestion.suggestion_label)}</span>
-                      <span className="text-lg font-bold" style={{ color: mlSuggestion.suggestion_color }}>{mlSuggestion.suggestion_label}</span>
-                    </div>
-                    <span className="text-sm text-gray-400">{mlSuggestion.confidence_pct.toFixed(0)}% confidence</span>
-                  </div>
-                  <div className="space-y-2">
-                    {Object.entries(mlSuggestion.all_probabilities).map(([label, pct]) => (
-                      <div key={label} className="space-y-1">
-                        <div className="flex justify-between text-xs">
-                          <span className="text-gray-500">{label}</span>
-                          <span className="text-gray-400">{pct.toFixed(1)}%</span>
-                        </div>
-                        <div className="h-1.5 bg-surface-muted rounded-full overflow-hidden">
-                          <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: mlSuggestion.suggestion_color, opacity: label === mlSuggestion.suggestion_label ? 1 : 0.35 }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-500">Team availability</span>
-                    <span className="text-gray-300 font-medium">{mlSuggestion.team_availability.toFixed(0)}%</span>
-                  </div>
-                  <p className="text-xs text-gray-400">{mlSuggestion.recommendation}</p>
-                  {mlSuggestion.conditions.length > 0 && mlSuggestion.conditions[0] !== 'No conditions – proceed with approval' && (
-                    <div className="space-y-1">
-                      <p className="text-xs text-gray-500 font-medium">Conditions:</p>
-                      {mlSuggestion.conditions.map((c, i) => <p key={i} className="text-xs text-gray-400">&bull; {c}</p>)}
-                    </div>
-                  )}
-                </div>
+                <MLPredictionCard
+                  title="AI Approval Prediction"
+                  label={mlSuggestion.suggestion_label}
+                  color={mlSuggestion.suggestion_color}
+                  confidence={mlSuggestion.confidence_pct}
+                  probabilities={mlSuggestion.all_probabilities}
+                  recommendation={mlSuggestion.recommendation}
+                  meta={{ label: 'Team availability', value: `${mlSuggestion.team_availability.toFixed(0)}%` }}
+                  details={mlSuggestion.conditions.filter(c => c !== 'No conditions – proceed with approval')}
+                  detailsTitle="Conditions"
+                />
                 <p className="text-xs text-gray-600 text-center">Your request is submitted. AI prediction only — manager makes the final call.</p>
                 <button onClick={handleCloseMl} className="btn-primary w-full justify-center">Got it, close</button>
               </div>

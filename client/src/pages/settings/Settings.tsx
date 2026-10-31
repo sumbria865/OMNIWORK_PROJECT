@@ -31,6 +31,30 @@ export default function Settings() {
     name: user?.name || '',
   })
 
+  const NOTIF_ITEMS = [
+    { key: 'taskAssigned',  label: 'Task assigned to me',    desc: 'When someone assigns a task to you' },
+    { key: 'taskUpdated',   label: 'Task status updated',    desc: 'When a task you created is updated' },
+    { key: 'leaveDecision', label: 'Leave decisions',        desc: 'When your leave request is approved or rejected' },
+    { key: 'expenseDecision', label: 'Expense decisions',    desc: 'When your expense is approved or rejected' },
+    { key: 'projectAdded',  label: 'New project added',      desc: 'When you are added to a project' },
+    { key: 'chatMentions',  label: 'Chat mentions',          desc: 'When someone mentions you in chat' },
+  ]
+  const [notifPrefs, setNotifPrefs] = useState<Record<string, boolean>>(() => {
+    const defaults: Record<string, boolean> = {
+      taskAssigned: true, taskUpdated: true, leaveDecision: true,
+      expenseDecision: true, projectAdded: true, chatMentions: false,
+    }
+    try {
+      return { ...defaults, ...JSON.parse(localStorage.getItem('notificationPrefs') || '{}') }
+    } catch {
+      return defaults
+    }
+  })
+  const saveNotifPrefs = () => {
+    try { localStorage.setItem('notificationPrefs', JSON.stringify(notifPrefs)) } catch { /* ignore */ }
+    toast.success('Notification preferences saved')
+  }
+
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
     newPassword: '',
@@ -101,7 +125,7 @@ export default function Settings() {
                 w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
                 transition-all duration-150 text-left
                 ${activeTab === tab.id
-                  ? 'bg-brand-500/10 text-brand-400'
+                  ? 'bg-brand-500/10 text-brand-500 dark:text-brand-400'
                   : 'text-gray-500 hover:text-gray-200 hover:bg-surface-hover'
                 }
               `}
@@ -160,28 +184,6 @@ export default function Settings() {
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="label">Email address</label>
-                  <input
-                    type="email"
-                    value={user?.email || ''}
-                    disabled
-                    className="input-field opacity-50 cursor-not-allowed"
-                  />
-                  <p className="text-gray-600 text-xs">Email cannot be changed</p>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="label">Role</label>
-                  <input
-                    type="text"
-                    value={user?.role || ''}
-                    disabled
-                    className="input-field opacity-50 cursor-not-allowed capitalize"
-                  />
-                  <p className="text-gray-600 text-xs">Role is assigned by administrator</p>
-                </div>
-
                 <div className="flex justify-end pt-2">
                   <button
                     type="submit"
@@ -205,14 +207,7 @@ export default function Settings() {
               <div>
                 <h3 className="section-title">Change Password</h3>
                 <p className="text-gray-600 text-xs mt-1">
-                  Use a strong password with uppercase, lowercase and numbers
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3 p-4 bg-brand-500/5 border border-brand-500/20 rounded-xl">
-                <Shield size={16} className="text-brand-400 flex-shrink-0" />
-                <p className="text-gray-400 text-xs">
-                  Password must be at least 8 characters with one uppercase letter and one number
+                  At least 8 characters, with one uppercase letter and one number
                 </p>
               </div>
 
@@ -305,49 +300,18 @@ export default function Settings() {
   <div className="card space-y-6">
     <div>
       <h3 className="section-title">Appearance</h3>
-      <p className="text-[var(--text-muted)] text-xs mt-1">Customize how OmniWork looks</p>
-    </div>
-
-    <div className="flex items-center justify-between p-4 bg-[var(--surface-hover)] border border-[var(--surface-border)] rounded-xl">
-      <div className="flex items-center gap-3">
-        {theme === 'dark'
-          ? <Moon size={18} className="text-brand-400" />
-          : <Sun size={18} className="text-yellow-500" />
-        }
-        <div>
-          <p className="text-[var(--text-primary)] text-sm font-medium">
-            {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
-          </p>
-          <p className="text-[var(--text-muted)] text-xs mt-0.5">
-            {theme === 'dark'
-              ? 'Currently using dark theme'
-              : 'Currently using light theme'
-            }
-          </p>
-        </div>
-      </div>
-      <button
-        onClick={toggleTheme}
-        className={`
-          relative w-12 h-6 rounded-full transition-colors duration-200
-          ${theme === 'dark' ? 'bg-brand-500' : 'bg-gray-300'}
-        `}
-      >
-        <div className={`
-          absolute top-1 w-4 h-4 rounded-full bg-white transition-transform duration-200
-          ${theme === 'dark' ? 'translate-x-7' : 'translate-x-1'}
-        `} />
-      </button>
+      <p className="text-[var(--text-muted)] text-xs mt-1">Choose a theme — you can also switch from the top bar</p>
     </div>
 
     <div className="grid grid-cols-2 gap-3">
       {[
-        { label: 'Dark',  value: 'dark',  bg: '#0a0a0c', border: '#1f2028', text: '#f9fafb' },
-        { label: 'Light', value: 'light', bg: '#ffffff',  border: '#e5e7eb', text: '#111827' },
+        { label: 'Dark',  value: 'dark',  bg: '#15171e', border: '#363a47', text: '#f9fafb' },
+        { label: 'Light', value: 'light', bg: '#ffffff',  border: '#c3c9d6', text: '#111827' },
       ].map(option => (
         <button
           key={option.value}
           onClick={() => option.value !== theme && toggleTheme()}
+          aria-pressed={theme === option.value}
           className={`
             p-4 rounded-xl border-2 transition-all text-left space-y-2
             ${theme === option.value
@@ -393,39 +357,34 @@ export default function Settings() {
               </div>
 
               <div className="space-y-3">
-                {[
-                  { label: 'Task assigned to me', desc: 'When someone assigns a task to you', enabled: true },
-                  { label: 'Task status updated', desc: 'When a task you created is updated', enabled: true },
-                  { label: 'Leave request approved', desc: 'When your leave request is approved or rejected', enabled: true },
-                  { label: 'Expense approved', desc: 'When your expense is approved or rejected', enabled: true },
-                  { label: 'New project added', desc: 'When you are added to a project', enabled: true },
-                  { label: 'Chat mentions', desc: 'When someone mentions you in chat', enabled: false },
-                ].map((item, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between p-4 bg-surface-hover border border-surface-border rounded-xl"
-                  >
-                    <div>
-                      <p className="text-gray-200 text-sm font-medium">{item.label}</p>
-                      <p className="text-gray-600 text-xs mt-0.5">{item.desc}</p>
-                    </div>
+                {NOTIF_ITEMS.map(item => {
+                  const enabled = !!notifPrefs[item.key]
+                  return (
                     <div
-                      className={`
-                        relative w-10 h-5 rounded-full transition-colors cursor-pointer
-                        ${item.enabled ? 'bg-brand-500' : 'bg-surface-muted'}
-                      `}
+                      key={item.key}
+                      className="flex items-center justify-between p-4 bg-surface-hover border border-surface-border rounded-xl"
                     >
-                      <div className={`
-                        absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform
-                        ${item.enabled ? 'translate-x-5' : 'translate-x-0.5'}
-                      `} />
+                      <div>
+                        <p className="text-gray-200 text-sm font-medium">{item.label}</p>
+                        <p className="text-gray-600 text-xs mt-0.5">{item.desc}</p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={enabled}
+                        aria-label={item.label}
+                        onClick={() => setNotifPrefs(p => ({ ...p, [item.key]: !enabled }))}
+                        className={`relative w-10 h-5 rounded-full transition-colors flex-shrink-0 ${enabled ? 'bg-brand-500' : 'bg-surface-muted'}`}
+                      >
+                        <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${enabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                      </button>
                     </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
 
               <div className="flex justify-end">
-                <button className="btn-primary">
+                <button type="button" onClick={saveNotifPrefs} className="btn-primary">
                   <Save size={16} />
                   Save Preferences
                 </button>

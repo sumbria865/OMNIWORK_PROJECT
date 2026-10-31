@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import api from '../../services/api'
+import { useChartTheme } from '../../hooks/useChartTheme'
 import {
   BarChart,
   Bar,
@@ -29,7 +30,6 @@ import { getAvatarUrl, formatCurrency } from '../../utils/helpers'
 import { getCurrentMonth, getCurrentYear } from '../../utils/formatDate'
 import toast from 'react-hot-toast'
 
-const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4']
 
 interface DashboardStats {
   totalUsers: number
@@ -44,6 +44,7 @@ interface DashboardStats {
 }
 
 export default function Analytics() {
+  const chart = useChartTheme()
   const [stats, setStats] = useState<DashboardStats | null>(null)
   const [taskAnalytics, setTaskAnalytics] = useState<any>(null)
   const [attendanceAnalytics, setAttendanceAnalytics] = useState<any>(null)
@@ -165,21 +166,15 @@ export default function Analytics() {
           {taskStatusData.length > 0 ? (
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={taskStatusData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1f2028" />
-                <XAxis dataKey="name" tick={{ fill: '#4b5563', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: '#4b5563', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="name" tick={{ ...chart.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ ...chart.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip
-                  contentStyle={{
-                    background: '#111218',
-                    border: '1px solid #1f2028',
-                    borderRadius: '8px',
-                    color: '#f9fafb',
-                    fontSize: '12px'
-                  }}
+                  {...chart.tooltip}
                 />
                 <Bar dataKey="value" name="Tasks" radius={[4, 4, 0, 0]}>
                   {taskStatusData.map((_: any, index: number) => (
-                    <Cell key={index} fill={COLORS[index % COLORS.length]} />
+                    <Cell key={index} fill={chart.colorFor(_?.name, index)} />
                   ))}
                 </Bar>
               </BarChart>
@@ -211,17 +206,11 @@ export default function Analytics() {
                     dataKey="value"
                   >
                     {taskPriorityData.map((_: any, index: number) => (
-                      <Cell key={index} fill={COLORS[index % COLORS.length]} />
+                      <Cell key={index} fill={chart.colorFor(_?.name, index)} />
                     ))}
                   </Pie>
                   <Tooltip
-                    contentStyle={{
-                      background: '#111218',
-                      border: '1px solid #1f2028',
-                      borderRadius: '8px',
-                      color: '#f9fafb',
-                      fontSize: '12px'
-                    }}
+                    {...chart.tooltip}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -231,7 +220,7 @@ export default function Analytics() {
                     <div className="flex items-center gap-2">
                       <div
                         className="w-2.5 h-2.5 rounded-full"
-                        style={{ background: COLORS[index % COLORS.length] }}
+                        style={{ background: chart.colorFor(item.name, index) }}
                       />
                       <span className="text-gray-500 text-xs">{item.name}</span>
                     </div>
@@ -261,21 +250,15 @@ export default function Analytics() {
           {attendanceData.length > 0 ? (
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={attendanceData} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#1f2028" horizontal={false} />
-                <XAxis type="number" tick={{ fill: '#4b5563', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis dataKey="name" type="category" tick={{ fill: '#4b5563', fontSize: 11 }} axisLine={false} tickLine={false} width={70} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} horizontal={false} />
+                <XAxis type="number" tick={{ ...chart.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis dataKey="name" type="category" tick={{ ...chart.axis, fontSize: 11 }} axisLine={false} tickLine={false} width={70} />
                 <Tooltip
-                  contentStyle={{
-                    background: '#111218',
-                    border: '1px solid #1f2028',
-                    borderRadius: '8px',
-                    color: '#f9fafb',
-                    fontSize: '12px'
-                  }}
+                  {...chart.tooltip}
                 />
                 <Bar dataKey="value" name="Count" radius={[0, 4, 4, 0]}>
                   {attendanceData.map((_: any, index: number) => (
-                    <Cell key={index} fill={COLORS[index % COLORS.length]} />
+                    <Cell key={index} fill={chart.colorFor(_?.name, index)} />
                   ))}
                 </Bar>
               </BarChart>
@@ -298,22 +281,16 @@ export default function Analytics() {
           {expenseCategoryData.length > 0 ? (
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={expenseCategoryData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1f2028" />
-                <XAxis dataKey="name" tick={{ fill: '#4b5563', fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: '#4b5563', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="name" tick={{ ...chart.axis, fontSize: 10 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ ...chart.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip
-                  contentStyle={{
-                    background: '#111218',
-                    border: '1px solid #1f2028',
-                    borderRadius: '8px',
-                    color: '#f9fafb',
-                    fontSize: '12px'
-                  }}
+                  {...chart.tooltip}
                   formatter={(value: any) => [formatCurrency(value), 'Amount']}
                 />
                 <Bar dataKey="amount" name="Amount" radius={[4, 4, 0, 0]}>
                   {expenseCategoryData.map((_: any, index: number) => (
-                    <Cell key={index} fill={COLORS[index % COLORS.length]} />
+                    <Cell key={index} fill={chart.colorFor(_?.name, index)} />
                   ))}
                 </Bar>
               </BarChart>
@@ -368,7 +345,7 @@ export default function Analytics() {
                       className="h-full rounded-full transition-all"
                       style={{
                         width: `${emp.score}%`,
-                        background: emp.score >= 80 ? '#10b981' : emp.score >= 50 ? '#6366f1' : '#ef4444'
+                        background: emp.score >= 80 ? chart.series[1] : emp.score >= 50 ? chart.series[0] : chart.series[3]
                       }}
                     />
                   </div>
@@ -394,21 +371,15 @@ export default function Analytics() {
           </div>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={projectStatusData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1f2028" />
-              <XAxis dataKey="name" tick={{ fill: '#4b5563', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: '#4b5563', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+              <XAxis dataKey="name" tick={{ ...chart.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ ...chart.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
               <Tooltip
-                contentStyle={{
-                  background: '#111218',
-                  border: '1px solid #1f2028',
-                  borderRadius: '8px',
-                  color: '#f9fafb',
-                  fontSize: '12px'
-                }}
+                {...chart.tooltip}
               />
               <Bar dataKey="value" name="Projects" radius={[4, 4, 0, 0]}>
                 {projectStatusData.map((_: any, index: number) => (
-                  <Cell key={index} fill={COLORS[index % COLORS.length]} />
+                  <Cell key={index} fill={chart.colorFor(_?.name, index)} />
                 ))}
               </Bar>
             </BarChart>

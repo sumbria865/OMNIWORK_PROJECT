@@ -1,3 +1,4 @@
+import MLPredictionCard from '../../components/common/MLPredictionCard'
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import api from '../../services/api'
@@ -268,71 +269,18 @@ export default function ProjectDetail() {
           <span className="text-gray-600 text-xs">Created by {project.createdBy.name}</span>
         </div>
 
-        {/* ── ML Delay Prediction Panel ──────────────────────────────────── */}
         {mlDelay && (
-          <div
-            className="rounded-xl border p-4 space-y-3"
-            style={{
-              backgroundColor: `${mlDelay.status_color}10`,
-              borderColor: `${mlDelay.status_color}40`,
-            }}
-          >
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <Brain size={16} style={{ color: mlDelay.status_color }} />
-                <span className="text-sm font-semibold text-gray-200">AI Project Health</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <MLIcon size={14} style={{ color: mlDelay.status_color }} />
-                <span className="text-sm font-bold" style={{ color: mlDelay.status_color }}>
-                  {mlDelay.status_label}
-                </span>
-                <span className="text-xs text-gray-500">
-                  {mlDelay.confidence_pct.toFixed(0)}% confidence
-                </span>
-              </div>
-            </div>
-
-            {/* Probability bars */}
-            <div className="grid grid-cols-3 gap-2">
-              {Object.entries(mlDelay.all_probabilities).map(([label, pct]) => (
-                <div key={label} className="space-y-1">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-gray-500">{label}</span>
-                    <span className="text-gray-400">{pct.toFixed(1)}%</span>
-                  </div>
-                  <div className="h-1.5 bg-surface-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${pct}%`,
-                        backgroundColor: mlDelay.status_color,
-                        opacity: label === mlDelay.status_label ? 1 : 0.4,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <p className="text-xs text-gray-400">{mlDelay.recommendation}</p>
-
-            {mlDelay.risk_factors.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {mlDelay.risk_factors.map((rf, i) => (
-                  <span
-                    key={i}
-                    className="text-xs px-2 py-0.5 rounded-full border"
-                    style={{ borderColor: `${mlDelay.status_color}50`, color: mlDelay.status_color }}
-                  >
-                    ⚠ {rf}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
+          <MLPredictionCard
+            title="AI Project Health"
+            label={mlDelay.status_label}
+            color={mlDelay.status_color}
+            confidence={mlDelay.confidence_pct}
+            probabilities={mlDelay.all_probabilities}
+            recommendation={mlDelay.recommendation}
+            details={mlDelay.risk_factors}
+            detailsTitle="Risks"
+          />
         )}
-        {/* ────────────────────────────────────────────────────────────────── */}
       </div>
 
       {/* Tabs */}

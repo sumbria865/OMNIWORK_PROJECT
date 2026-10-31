@@ -1,3 +1,4 @@
+import MLPredictionCard from '../common/MLPredictionCard'
 import { useState, useEffect, useRef } from 'react'
 import {
   DndContext,
@@ -328,33 +329,14 @@ export default function KanbanBoard({ projectId }: KanbanBoardProps) {
 
             {mlInsight ? (
               <div className="p-6 space-y-4">
-                <div
-                  className="rounded-xl border p-4 space-y-3"
-                  style={{ backgroundColor: `${mlInsight.priority_color}12`, borderColor: `${mlInsight.priority_color}50` }}
-                >
-                  <div className="flex items-center gap-2">
-                    <Brain size={18} style={{ color: mlInsight.priority_color }} />
-                    <span className="text-sm font-semibold text-gray-200">AI Priority Prediction</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-lg font-bold" style={{ color: mlInsight.priority_color }}>{mlInsight.priority_label}</span>
-                    <span className="text-sm text-gray-400">{mlInsight.confidence_pct.toFixed(0)}% confidence</span>
-                  </div>
-                  <div className="space-y-2">
-                    {Object.entries(mlInsight.all_probabilities as Record<string, number>).map(([label, pct]) => (
-                      <div key={label} className="space-y-1">
-                        <div className="flex justify-between text-xs">
-                          <span className="text-gray-500">{label}</span>
-                          <span className="text-gray-400">{pct.toFixed(1)}%</span>
-                        </div>
-                        <div className="h-1.5 bg-surface-muted rounded-full overflow-hidden">
-                          <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: mlInsight.priority_color, opacity: label === mlInsight.priority_label ? 1 : 0.35 }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="text-xs text-gray-400">{mlInsight.recommendation}</p>
-                </div>
+                <MLPredictionCard
+                  title="AI Priority Prediction"
+                  label={mlInsight.priority_label}
+                  color={mlInsight.priority_color}
+                  confidence={mlInsight.confidence_pct}
+                  probabilities={mlInsight.all_probabilities as Record<string, number>}
+                  recommendation={mlInsight.recommendation}
+                />
                 <p className="text-xs text-gray-600 text-center">Task saved with AI-assigned priority. You can change it manually anytime.</p>
                 <button onClick={() => { setShowCreateTask(false); resetForm() }} className="btn-primary w-full justify-center">Got it, close</button>
               </div>

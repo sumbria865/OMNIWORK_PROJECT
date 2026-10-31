@@ -17,7 +17,8 @@ import Analytics from '../pages/analytics/Analytics'
 import Plans from '../pages/payments/Plans'
 import Settings from '../pages/settings/Settings'
 import GoogleSuccess from '../pages/auth/GoogleSuccess'
-import Landing from '../pages/landing/Landing'   // ← ADD THIS
+import Landing from '../pages/landing/Landing'
+import ChatWidget from '../components/chat/ChatWidget'
 
 
 const AppRouter = () => {
@@ -25,16 +26,17 @@ const AppRouter = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#0a0a0c] flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-primary)' }}>
         <div className="flex flex-col items-center gap-4">
           <div className="w-10 h-10 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-gray-500 text-sm">Loading OmniWork...</p>
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Loading OmniWork...</p>
         </div>
       </div>
     )
   }
 
   return (
+    <>
     <Routes>
 
       {/* ── Landing page (public, "/" route) ── */}
@@ -99,6 +101,8 @@ const AppRouter = () => {
       />
 
     </Routes>
+    {isAuthenticated && <ChatWidget />}
+    </>
   )
 }
 

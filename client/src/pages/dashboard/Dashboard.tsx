@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import api from '../../services/api'
+import { useChartTheme } from '../../hooks/useChartTheme'
 import { useAuth } from '../../context/AuthContext'
 import { useSocket } from '../../context/SocketContext'
 import { formatRelative } from '../../utils/formatDate'
@@ -14,7 +15,6 @@ import {
   Calendar,
   Receipt,
   ArrowUpRight,
-  Activity,
   CheckCircle,
   XCircle,
   Ban,
@@ -22,11 +22,6 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   PieChart,
@@ -96,7 +91,6 @@ const StatCard = ({ title, value, icon, color, change, link }: StatCardProps) =>
   </div>
 )
 
-const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6']
 
 const STATUS_META = {
   PENDING:   { icon: <Clock size={12} />,        cls: 'badge-yellow', dot: '#f59e0b', label: 'Pending'   },
@@ -131,11 +125,7 @@ function LeaveStatusWidget() {
     })
   }, [])
 
-  const counts = {
-    pending:  leaves.filter(l => l.status === 'PENDING').length,
-    approved: leaves.filter(l => l.status === 'APPROVED').length,
-    rejected: leaves.filter(l => l.status === 'REJECTED').length,
-  }
+  const pendingCount = leaves.filter(l => l.status === 'PENDING').length
 
   // Total remaining days across all balance types
   const totalRemaining = balance
@@ -164,10 +154,9 @@ function LeaveStatusWidget() {
       </div>
 
       {/* Mini stat pills */}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         {[
-          { label: 'Pending',  value: counts.pending,  color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
-          { label: 'Approved', value: counts.approved, color: 'text-green-400',  bg: 'bg-green-500/10'  },
+          { label: 'Pending',  value: pendingCount,  color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
           { label: 'Days left',value: totalRemaining,  color: 'text-brand-400',  bg: 'bg-brand-500/10'  },
         ].map(s => (
           <div key={s.label} className={`${s.bg} rounded-xl px-3 py-2.5 text-center`}>
@@ -239,7 +228,10 @@ function LeaveStatusWidget() {
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────
 export default function Dashboard() {
+  const chart = useChartTheme()
   const { user } = useAuth()
+  // analytics endpoints are admin/manager only; employees would just get 403 toasts
+  const canSeeAnalytics = user?.role === 'ADMIN' || user?.role === 'MANAGER'
   const { onTaskUpdate, offTaskUpdate } = useSocket()
   const [stats, setStats]               = useState<DashboardStats | null>(null)
   const [recentProjects, setRecentProjects] = useState<any[]>([])
@@ -260,10 +252,12 @@ export default function Dashboard() {
   const fetchDashboardData = async () => {
     try {
       setIsLoading(true)
-      const [statsRes, projectsRes] = await Promise.all([
-        api.get('/analytics/dashboard').catch(() => null),
+      const [statsRes, projectsRes, tasksRes] = await Promise.all([
+        canSeeAnalytics ? api.get('/analytics/dashboard').catch(() => null) : Promise.resolve(null),
         api.get('/projects?limit=5').catch(() => null),
+        canSeeAnalytics ? api.get('/analytics/tasks').catch(() => null) : Promise.resolve(null),
       ])
+      if (tasksRes?.data?.data?.analytics)   setTaskAnalytics(tasksRes.data.data.analytics)
       if (statsRes?.data?.data?.stats)       setStats(statsRes.data.data.stats)
       if (projectsRes?.data?.data?.projects) setRecentProjects(projectsRes.data.data.projects)
     } catch (err) {
@@ -279,16 +273,6 @@ export default function Dashboard() {
   })) || [
     { name: 'TODO', value: stats ? stats.totalTasks - stats.completedTasks : 0 },
     { name: 'DONE', value: stats?.completedTasks || 0 },
-  ]
-
-  const areaData = [
-    { name: 'Mon', tasks: 4, projects: 2 },
-    { name: 'Tue', tasks: 7, projects: 3 },
-    { name: 'Wed', tasks: 5, projects: 2 },
-    { name: 'Thu', tasks: 9, projects: 4 },
-    { name: 'Fri', tasks: 6, projects: 3 },
-    { name: 'Sat', tasks: 3, projects: 1 },
-    { name: 'Sun', tasks: 8, projects: 5 },
   ]
 
   if (isLoading) {
@@ -309,7 +293,7 @@ export default function Dashboard() {
       {/* ── Welcome header ───────────────────────────────────────── */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-100 tracking-tight">
+          <h2 className="text-2xl font-bold tracking-tight text-gray-100">
             Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'},{' '}
             <span className="text-gradient">{user?.name?.split(' ')[0]}</span>
           </h2>
@@ -318,13 +302,15 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="flex items-center gap-2 px-3 py-2 bg-surface border border-surface-border rounded-xl">
-          <Activity size={14} className="text-brand-400" />
+          <Clock size={14} className="text-brand-400" />
           <span className="text-gray-400 text-sm">
             {new Date().toLocaleDateString('en-IN', { weekday: 'long', month: 'long', day: 'numeric' })}
           </span>
         </div>
       </div>
 
+      {canSeeAnalytics && (
+      <>
       {/* ── Stats grid ───────────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard
@@ -332,108 +318,39 @@ export default function Dashboard() {
           value={stats?.activeProjects || 0}
           icon={<FolderKanban size={20} className="text-brand-400" />}
           color="bg-brand-500/10"
-          change="All running smoothly"
           link="/projects"
         />
         <StatCard
-          title="Total Tasks"
-          value={stats?.totalTasks || 0}
+          title="Tasks Completed"
+          value={`${stats?.completedTasks || 0} / ${stats?.totalTasks || 0}`}
           icon={<CheckSquare size={20} className="text-green-400" />}
           color="bg-green-500/10"
           change={`${stats?.taskCompletionRate || 0}% completion rate`}
-          link="/tasks"
+          link="/projects"
         />
         <StatCard
           title="Team Members"
           value={stats?.totalEmployees || 0}
           icon={<Users size={20} className="text-blue-400" />}
           color="bg-blue-500/10"
-          link="/employees"
         />
         <StatCard
-          title="Pending Leaves"
-          value={stats?.pendingLeaves || 0}
+          title="Pending Approvals"
+          value={(stats?.pendingLeaves || 0) + (stats?.pendingExpenses || 0)}
           icon={<Calendar size={20} className="text-yellow-400" />}
           color="bg-yellow-500/10"
-          change="Awaiting approval"
+          change={`${stats?.pendingLeaves || 0} leaves · ${stats?.pendingExpenses || 0} expenses`}
           link="/leaves"
         />
       </div>
+      </>
+      )}
 
-      {/* ── Second row stats ─────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="card flex items-center gap-4">
-          <div className="p-3 bg-purple-500/10 rounded-xl">
-            <Clock size={20} className="text-purple-400" />
-          </div>
-          <div>
-            <p className="text-gray-500 text-xs uppercase tracking-wider">Completed Tasks</p>
-            <p className="text-2xl font-bold text-gray-100 mt-1">{stats?.completedTasks || 0}</p>
-          </div>
-        </div>
-        <div className="card flex items-center gap-4">
-          <div className="p-3 bg-red-500/10 rounded-xl">
-            <AlertCircle size={20} className="text-red-400" />
-          </div>
-          <div>
-            <p className="text-gray-500 text-xs uppercase tracking-wider">Pending Expenses</p>
-            <p className="text-2xl font-bold text-gray-100 mt-1">{stats?.pendingExpenses || 0}</p>
-          </div>
-        </div>
-        <div className="card flex items-center gap-4">
-          <div className="p-3 bg-teal-500/10 rounded-xl">
-            <Receipt size={20} className="text-teal-400" />
-          </div>
-          <div>
-            <p className="text-gray-500 text-xs uppercase tracking-wider">Total Users</p>
-            <p className="text-2xl font-bold text-gray-100 mt-1">{stats?.totalUsers || 0}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Charts + Leave Widget row ─────────────────────────────── */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-
-        {/* Area chart — spans 2 cols */}
-        <div className="xl:col-span-2 card">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h3 className="section-title">Activity Overview</h3>
-              <p className="text-gray-600 text-xs mt-1">Tasks and projects this week</p>
-            </div>
-          </div>
-          <ResponsiveContainer width="100%" height={220}>
-            <AreaChart data={areaData}>
-              <defs>
-                <linearGradient id="tasksGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%"  stopColor="#6366f1" stopOpacity={0.2} />
-                  <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="projectsGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%"  stopColor="#10b981" stopOpacity={0.2} />
-                  <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1f2028" />
-              <XAxis dataKey="name" tick={{ fill: '#4b5563', fontSize: 12 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: '#4b5563', fontSize: 12 }} axisLine={false} tickLine={false} />
-              <Tooltip
-                contentStyle={{ background: '#111218', border: '1px solid #1f2028', borderRadius: '8px', color: '#f9fafb', fontSize: '12px' }}
-              />
-              <Area type="monotone" dataKey="tasks"    stroke="#6366f1" strokeWidth={2} fill="url(#tasksGrad)"    name="Tasks"    />
-              <Area type="monotone" dataKey="projects" stroke="#10b981" strokeWidth={2} fill="url(#projectsGrad)" name="Projects" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Leave Status Widget — replaces old pie chart in this col */}
-        <LeaveStatusWidget />
-      </div>
-
-      {/* ── Task Status pie + Recent Projects side-by-side ───────── */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+      {/* ── Task status + leave widget + recent projects ─────────── */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
 
         {/* Pie chart */}
+        {canSeeAnalytics && (
         <div className="card">
           <div className="mb-6">
             <h3 className="section-title">Task Status</h3>
@@ -448,11 +365,11 @@ export default function Dashboard() {
                 paddingAngle={3} dataKey="value"
               >
                 {taskChartData.map((_: any, index: number) => (
-                  <Cell key={index} fill={COLORS[index % COLORS.length]} />
+                  <Cell key={index} fill={chart.colorFor(_?.name, index)} />
                 ))}
               </Pie>
               <Tooltip
-                contentStyle={{ background: '#111218', border: '1px solid #1f2028', borderRadius: '8px', color: '#f9fafb', fontSize: '12px' }}
+                {...chart.tooltip}
               />
             </PieChart>
           </ResponsiveContainer>
@@ -460,7 +377,7 @@ export default function Dashboard() {
             {taskChartData.map((item: any, index: number) => (
               <div key={index} className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full" style={{ background: COLORS[index % COLORS.length] }} />
+                  <div className="w-2 h-2 rounded-full" style={{ background: chart.colorFor(item.name, index) }} />
                   <span className="text-gray-500 text-xs">{item.name}</span>
                 </div>
                 <span className="text-gray-300 text-xs font-medium">{item.value}</span>
@@ -468,8 +385,11 @@ export default function Dashboard() {
             ))}
           </div>
         </div>
+        )}
 
-        {/* Recent projects — spans 2 cols */}
+        <LeaveStatusWidget />
+
+        {/* Recent projects — full width */}
         <div className="xl:col-span-2 card">
           <div className="flex items-center justify-between mb-5">
             <div>

@@ -4,29 +4,56 @@
 
 @layer base {
   :root {
-    --bg-primary: #ffffff;
-    --bg-secondary: #f8f9fa;
+    --bg-primary: #f4f5f9;
+    --bg-secondary: #eceef4;
     --surface: #ffffff;
-    --surface-hover: #f3f4f6;
-    --surface-border: #e5e7eb;
-    --surface-muted: #d1d5db;
+    --surface-hover: #f1f3f8;
+    --surface-border: #d9dde7;
+    --surface-muted: #c3c9d6;
     --text-primary: #111827;
     --text-secondary: #374151;
-    --text-muted: #6b7280;
-    --text-hint: #9ca3af;
+    --text-muted: #4b5563;
+    --text-hint: #6b7280;
+    --chart-grid: #e2e5ee;
+    --chart-axis: #4b5563;
+    --chart-tooltip-bg: #ffffff;
+
+    /* readable text shades on light surfaces (channel triplets) */
+    --gray-100: 17 24 39;   --gray-200: 31 41 55;   --gray-300: 55 65 81;
+    --gray-400: 75 85 99;   --gray-500: 85 94 110;  --gray-600: 107 114 128;
+    --gray-700: 156 163 175;
+    --brand-300: 67 56 202; --brand-400: 79 70 229;
+    --green-300: 21 128 61; --green-400: 22 163 74;
+    --red-300: 185 28 28;   --red-400: 220 38 38;
+    --yellow-300: 133 77 14; --yellow-400: 161 98 7;
+    --blue-300: 29 78 216;  --blue-400: 37 99 235;
+    --orange-400: 194 65 12; --purple-400: 126 34 206; --teal-400: 15 118 110;
   }
 
   .dark {
-    --bg-primary: #0a0a0c;
-    --bg-secondary: #111218;
-    --surface: #111218;
-    --surface-hover: #16171f;
-    --surface-border: #1f2028;
-    --surface-muted: #2a2b36;
+    --bg-primary: #0a0b0f;
+    --bg-secondary: #0d0e13;
+    --surface: #15171e;
+    --surface-hover: #1c1e27;
+    --surface-border: #2a2d38;
+    --surface-muted: #363a47;
     --text-primary: #f9fafb;
     --text-secondary: #e5e7eb;
-    --text-muted: #6b7280;
-    --text-hint: #4b5563;
+    --text-muted: #9ca3af;
+    --text-hint: #7d8594;
+    --chart-grid: #2a2d38;
+    --chart-axis: #9ca3af;
+    --chart-tooltip-bg: #1c1e27;
+
+    --gray-100: 243 244 246; --gray-200: 229 231 235; --gray-300: 209 213 219;
+    --gray-400: 156 163 175; --gray-500: 148 156 170; --gray-600: 125 133 148;
+    --gray-700: 75 85 99;
+    --brand-300: 165 180 252; --brand-400: 129 140 248;
+    --green-300: 134 239 172; --green-400: 74 222 128;
+    --red-300: 252 165 165;   --red-400: 248 113 113;
+    --yellow-300: 253 224 71; --yellow-400: 250 204 21;
+    --blue-300: 147 197 253;  --blue-400: 96 165 250;
+    --orange-400: 251 146 60; --purple-400: 192 132 252; --teal-400: 45 212 191;
   }
 
   * {
@@ -68,7 +95,12 @@
   }
 
   ::selection {
-    background: rgba(99, 102, 241, 0.3);
+    background: rgba(99, 102, 241, 0.35);
+    color: var(--text-primary);
+  }
+
+  select option {
+    background: var(--surface);
     color: var(--text-primary);
   }
 
@@ -166,12 +198,12 @@
   }
 
   .bg-glass {
-    background: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.85);
     backdrop-filter: blur(12px);
   }
 
   .dark .bg-glass {
-    background: rgba(17, 18, 24, 0.8);
+    background: rgba(21, 23, 30, 0.85);
   }
 
   .no-scrollbar::-webkit-scrollbar {

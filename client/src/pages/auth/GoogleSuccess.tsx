@@ -21,7 +21,7 @@ export default function GoogleSuccess() {
   }, [])
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-primary)' }}>
+    <div className="dark min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-primary)' }}>
       <div className="flex flex-col items-center gap-4">
         <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
         <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Signing you in...</p>

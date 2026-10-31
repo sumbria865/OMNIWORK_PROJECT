@@ -32,7 +32,7 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex" style={{ background: 'var(--bg-primary)' }}>
+    <div className="dark min-h-screen flex" style={{ background: 'var(--bg-primary)' }}>
 
       {/* ✅ New beautiful left panel */}
       <LoginLeftPanel />

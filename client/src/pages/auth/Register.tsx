@@ -172,8 +172,12 @@ export default function Register() {
       setStep(2)
       setTimeout(() => navigate('/dashboard'), 1200)
     } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } }
-      setError(error.response?.data?.message || 'Registration failed. Please try again.')
+      const error = err as { response?: { data?: { message?: string; errors?: { msg?: string }[] } } }
+      setError(
+        error.response?.data?.errors?.[0]?.msg ||
+        error.response?.data?.message ||
+        'Registration failed. Please try again.'
+      )
     } finally {
       setIsLoading(false)
     }
@@ -198,7 +202,7 @@ export default function Register() {
 
   return (
     <div
-      className="min-h-screen flex"
+      className="dark min-h-screen flex"
       style={{ background: 'var(--bg-primary)' }}
     >
       <style>{`

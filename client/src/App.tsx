@@ -17,9 +17,9 @@ export default function App() {
               toastOptions={{
                 duration: 4000,
                 style: {
-                  background: '#111218',
-                  color: '#f9fafb',
-                  border: '1px solid #1f2028',
+                  background: 'var(--surface)',
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--surface-border)',
                   borderRadius: '10px',
                   fontSize: '14px',
                   fontFamily: 'DM Sans, sans-serif',

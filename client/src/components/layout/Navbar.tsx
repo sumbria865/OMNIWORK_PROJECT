@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { useLocation, Link } from 'react-router-dom'
+import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useSocket } from '../../context/SocketContext'
 import { useTheme } from '../../context/ThemeContext'
@@ -12,7 +12,6 @@ import {
   Moon,
   Sun,
   LogOut,
-  User,
   Settings,
   ChevronDown,
   Check,
@@ -31,25 +30,13 @@ interface Notification {
   createdAt: string
 }
 
-const pageTitles: Record<string, string> = {
-  '/dashboard':  'Dashboard',
-  '/projects':   'Projects',
-  '/tasks':      'Tasks',
-  '/chat':       'Chat',
-  '/employees':  'Employees',
-  '/attendance': 'Attendance',
-  '/leaves':     'Leave Management',
-  '/expenses':   'Expenses',
-  '/analytics':  'Analytics',
-  '/payments':   'Payments',
-  '/settings':   'Settings',
-}
-
 export default function Navbar() {
   const { user, logout } = useAuth()
   const { isConnected, socket } = useSocket()
   const { theme, toggleTheme } = useTheme()
   const location = useLocation()
+  const navigate = useNavigate()
+  const [searchQuery, setSearchQuery] = useState('')
   const [showUserMenu, setShowUserMenu] = useState(false)
   const [showNotifications, setShowNotifications] = useState(false)
   const [notifications, setNotifications] = useState<Notification[]>([])
@@ -58,7 +45,6 @@ export default function Navbar() {
   const userMenuRef = useRef<HTMLDivElement>(null)
   const notifRef = useRef<HTMLDivElement>(null)
 
-  const pageTitle = pageTitles[location.pathname] || 'OmniWork'
 
   const fetchNotifications = useCallback(async () => {
     try {
@@ -157,13 +143,15 @@ export default function Navbar() {
     >
       {/* Left */}
       <div className="flex items-center gap-3">
-        <h1 className="font-semibold text-base" style={{ color: 'var(--text-primary)' }}>
-          {pageTitle}
-        </h1>
-        {isConnected && (
+        {isConnected ? (
           <div className="flex items-center gap-1.5 px-2 py-0.5 bg-green-500/10 border border-green-500/20 rounded-full">
             <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
             <span className="text-green-500 text-xs font-medium">Live</span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full border" style={{ borderColor: 'var(--surface-border)' }}>
+            <div className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--text-hint)' }} />
+            <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>Offline</span>
           </div>
         )}
       </div>
@@ -171,27 +159,25 @@ export default function Navbar() {
       {/* Right */}
       <div className="flex items-center gap-2">
         {/* Search */}
-        <button
-          onClick={() => {
-            const query = prompt('Search OmniWork...')
-            if (query) window.location.href = `/projects?search=${query}`
+        <form
+          onSubmit={e => {
+            e.preventDefault()
+            const q = searchQuery.trim()
+            if (q) navigate(`/projects?search=${encodeURIComponent(q)}`)
           }}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors border"
-          style={{
-            background: 'var(--surface-hover)',
-            borderColor: 'var(--surface-border)',
-            color: 'var(--text-muted)'
-          }}
+          className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg border focus-within:border-brand-500 transition-colors"
+          style={{ background: 'var(--surface-hover)', borderColor: 'var(--surface-border)' }}
         >
-          <Search size={14} />
-          <span className="hidden sm:block text-xs">Search...</span>
-          <kbd
-            className="hidden sm:block text-xs px-1.5 py-0.5 rounded"
-            style={{ background: 'var(--surface-muted)', color: 'var(--text-hint)' }}
-          >
-            ⌘K
-          </kbd>
-        </button>
+          <Search size={14} style={{ color: 'var(--text-muted)' }} />
+          <input
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Search projects..."
+            aria-label="Search projects"
+            className="bg-transparent outline-none text-xs w-40"
+            style={{ color: 'var(--text-primary)' }}
+          />
+        </form>
 
         {/* Theme toggle */}
         <button
@@ -392,25 +378,8 @@ export default function Navbar() {
                     e.currentTarget.style.color = 'var(--text-muted)'
                   }}
                 >
-                  <User size={15} />
-                  Profile
-                </Link>
-                <Link
-                  to="/settings"
-                  onClick={() => setShowUserMenu(false)}
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors"
-                  style={{ color: 'var(--text-muted)' }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.background = 'var(--surface-hover)'
-                    e.currentTarget.style.color = 'var(--text-primary)'
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.background = 'transparent'
-                    e.currentTarget.style.color = 'var(--text-muted)'
-                  }}
-                >
                   <Settings size={15} />
-                  Settings
+                  Profile &amp; settings
                 </Link>
                 <button
                   onClick={() => { setShowUserMenu(false); logout() }}

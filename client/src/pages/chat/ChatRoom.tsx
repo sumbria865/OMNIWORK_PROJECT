@@ -158,7 +158,11 @@ export default function ChatRoom() {
       }
     })
     // Online presence
-    socket.on('online_users', ({ users }: { users: string[] }) => setOnlineUsers(users))
+    // server sends an array of { userId, ... } objects
+    socket.on('online_users', (payload: { userId: string }[] | { users: string[] }) => {
+      const list = Array.isArray(payload) ? payload.map(u => u.userId) : (payload?.users ?? [])
+      setOnlineUsers(list)
+    })
     socket.on('user_online',  ({ userId }: { userId: string }) => setOnlineUsers(prev => [...new Set([...prev, userId])]))
     socket.on('user_offline', ({ userId }: { userId: string }) => setOnlineUsers(prev => prev.filter(id => id !== userId)))
 
@@ -424,7 +428,7 @@ export default function ChatRoom() {
 
       {/* ── Main area ────────────────────────────────────────── */}
       {activeRoom ? (
-        <div className="flex-1 flex flex-col bg-[#0a0a0c] min-w-0">
+        <div className="flex-1 flex flex-col bg-[var(--bg-primary)] min-w-0">
 
           {/* Room header */}
           <div className="flex items-center justify-between px-5 py-3 border-b border-surface-border bg-surface flex-shrink-0">
@@ -736,7 +740,7 @@ export default function ChatRoom() {
           </div>
         </div>
       ) : (
-        <div className="flex-1 flex flex-col items-center justify-center bg-[#0a0a0c] text-center">
+        <div className="flex-1 flex flex-col items-center justify-center bg-[var(--bg-primary)] text-center">
           <Hash size={48} className="text-gray-700 mb-4" />
           <h3 className="text-gray-400 font-medium">Select a channel</h3>
           <p className="text-gray-600 text-sm mt-2">Pick a channel from the left to start chatting</p>
