@@ -40,9 +40,8 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
     const newSocket = io(API_URL, {
       auth: { token },
-      transports: ['websocket'],
+      transports: ['polling', 'websocket'],
       reconnection: true,
-      reconnectionAttempts: 3,
       reconnectionDelay: 3000,
     })
 

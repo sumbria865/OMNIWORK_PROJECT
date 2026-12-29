@@ -5,6 +5,10 @@ const { validate } = require('../middleware/validate.middleware')
 const { authMiddleware } = require('../middleware/auth.middleware')
 const { authLimiter, registrationLimiter } = require('../middleware/rateLimit.middleware')
 const passport = require('../config/passport')
+const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').trim().replace(/\/+$/, '')
+const frontend = process.env.RENDER_EXTERNAL_URL && /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(clientUrl)
+  ? 'https://omniwork-project-xsrb.vercel.app'
+  : clientUrl
 
 // Existing routes
 router.post('/register', registrationLimiter, registerValidator, validate, register)
@@ -19,11 +23,11 @@ router.get('/google', passport.authenticate('google', {
 }))
 
 router.get('/google/callback',
-  passport.authenticate('google', { session: false, failureRedirect: `${process.env.CLIENT_URL}/login` }),
+  passport.authenticate('google', { session: false, failureRedirect: `${frontend}/login` }),
   (req, res) => {
     const token = req.user.token
     const user = encodeURIComponent(JSON.stringify(req.user.user))
-    res.redirect(`${process.env.CLIENT_URL}/auth/google/success?token=${token}&user=${user}`)
+    res.redirect(`${frontend}/auth/google/success#token=${token}&user=${user}`)
   }
 )
 

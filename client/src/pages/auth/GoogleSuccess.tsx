@@ -8,13 +8,13 @@ export default function GoogleSuccess() {
   const { loginWithGoogle } = useAuth()  // ← use loginWithGoogle not login
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
+    const params = new URLSearchParams(window.location.hash.slice(1) || window.location.search)
     const token = params.get('token')
     const user = params.get('user')
 
     if (token && user) {
-      loginWithGoogle(token, JSON.parse(decodeURIComponent(user)) as User)  // ← correct
-      navigate('/dashboard')
+      loginWithGoogle(token, JSON.parse(user) as User)  // ← correct
+      navigate('/dashboard', { replace: true })
     } else {
       navigate('/login')
     }

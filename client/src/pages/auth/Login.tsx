@@ -1,6 +1,7 @@
 import { useState, FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { API_URL } from '../../utils/constants'
 import LoginLeftPanel from './LoginLeftPanel'
 
 export default function Login() {
@@ -85,7 +86,7 @@ export default function Login() {
           {/* Google OAuth */}
           <button
             type="button"
-            onClick={() => window.location.href = 'http://localhost:5000/api/auth/google'}
+            onClick={() => window.location.href = `${API_URL}/api/auth/google`}
             className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-150"
             style={{
               background: 'transparent',

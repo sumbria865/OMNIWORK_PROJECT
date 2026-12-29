@@ -101,7 +101,11 @@ export default function ChatRoom() {
   useEffect(() => {
     if (!socket || !activeRoom) return
 
-    socket.emit('join_room', activeRoom.id)
+    const joinRoom = () => {
+      socket.emit('join_room', activeRoom.id)
+      socket.emit('get_online_users')
+    }
+    socket.on('connect', joinRoom)
 
     socket.on('new_message', (message: Message) => {
       if (message.roomId === activeRoom.id) {
@@ -158,12 +162,16 @@ export default function ChatRoom() {
       }
     })
     // Online presence
-    socket.on('online_users', ({ users }: { users: string[] }) => setOnlineUsers(users))
+    socket.on('online_users', (users: { userId: string }[]) => {
+      setOnlineUsers(users.map(user => user.userId))
+    })
     socket.on('user_online',  ({ userId }: { userId: string }) => setOnlineUsers(prev => [...new Set([...prev, userId])]))
     socket.on('user_offline', ({ userId }: { userId: string }) => setOnlineUsers(prev => prev.filter(id => id !== userId)))
+    if (socket.connected) joinRoom()
 
     return () => {
-      socket.emit('leave_room', activeRoom.id)
+      socket.off('connect', joinRoom)
+      if (socket.connected) socket.emit('leave_room', activeRoom.id)
       ;['new_message','user_typing','user_stopped_typing','message_deleted',
         'message_pinned','reaction_added','reaction_removed',
         'meet_started','meet_ended','online_users','user_online','user_offline'
@@ -199,7 +207,6 @@ export default function ChatRoom() {
     setUnreadCounts(prev => ({ ...prev, [room.id]: 0 }))
     fetchMessages(room.id)
     socket?.emit('mark_read', { roomId: room.id })
-    socket?.emit('get_online_users', {})
   }
 
   /* ── File handling ────────────────────────────────────────── */
@@ -231,6 +238,7 @@ export default function ChatRoom() {
     e.preventDefault()
     if (!newMessage.trim() && !selectedFile) return
     if (!activeRoom) return
+    if (!socket?.connected) return toast.error('Chat is reconnecting. Please try again shortly.')
     setSending(true)
     try {
       let fileUrl = null, fileType = null

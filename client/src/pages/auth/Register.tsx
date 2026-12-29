@@ -1,6 +1,7 @@
 import { useState, FormEvent, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { API_URL } from '../../utils/constants'
 import { getPasswordError, getPasswordStrength } from '../../utils/helpers'
 import RegisterLeftPanel from './RegisterLeftPanel'
 
@@ -367,7 +368,7 @@ export default function Register() {
               {/* Google */}
               <button
                 type="button"
-                onClick={() => (window.location.href = 'http://localhost:5000/api/auth/google')}
+                onClick={() => (window.location.href = `${API_URL}/api/auth/google`)}
                 style={{
                   width: '100%',
                   display: 'flex',

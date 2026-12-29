@@ -6,7 +6,10 @@ const { generateToken } = require('../utils/jwt.utils')
 passport.use(new GoogleStrategy({
   clientID: process.env.GOOGLE_CLIENT_ID,
   clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-  callbackURL: '/api/auth/google/callback'
+  callbackURL: process.env.GOOGLE_CALLBACK_URL ||
+    (process.env.RENDER_EXTERNAL_URL
+      ? new URL('/api/auth/google/callback', process.env.RENDER_EXTERNAL_URL).href
+      : '/api/auth/google/callback')
 }, async (accessToken, refreshToken, profile, done) => {
   try {
     let user = await prisma.user.findUnique({
