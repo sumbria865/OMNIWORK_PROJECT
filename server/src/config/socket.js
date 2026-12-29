@@ -1,4 +1,5 @@
 const { Server } = require('socket.io')
+const corsOptions = require('./cors')
 const { verifyToken } = require('../utils/jwt.utils')
 
 let io
@@ -6,7 +7,7 @@ let io
 const initSocket = (server) => {
   io = new Server(server, {
     cors: {
-      origin: process.env.CLIENT_URL || 'http://localhost:5173',
+      origin: corsOptions.origin,
       methods: ['GET', 'POST'],
       credentials: true
     }

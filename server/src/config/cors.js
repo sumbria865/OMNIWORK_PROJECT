@@ -1,15 +1,18 @@
 const corsOptions = {
   origin: function (origin, callback) {
-    const allowedOrigins = [
-      process.env.CLIENT_URL || 'http://localhost:5173',
-      'http://localhost:3000'
-    ]
+    const allowedOrigins = new Set()
+    if (process.env.CLIENT_URL) {
+      allowedOrigins.add(process.env.CLIENT_URL.trim().replace(/\/+$/, ''))
+    }
+    if (process.env.RENDER === 'true' || process.env.NODE_ENV === 'production') {
+      allowedOrigins.add('https://omniwork-project-xsrb.vercel.app')
+    }
     const isLocalDevelopmentOrigin =
       origin && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)
 
     if (
       !origin ||
-      allowedOrigins.includes(origin) ||
+      allowedOrigins.has(origin) ||
       (process.env.NODE_ENV !== 'production' && isLocalDevelopmentOrigin)
     ) {
       callback(null, true)
