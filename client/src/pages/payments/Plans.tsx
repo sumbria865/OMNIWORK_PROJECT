@@ -58,16 +58,6 @@ export default function Plans() {
     fetchData()
   }, [])
 
-  useEffect(() => {
-  const script = document.createElement('script')
-  script.src = 'https://checkout.razorpay.com/v1/checkout.js'
-  script.async = true
-  document.body.appendChild(script)
-
-  return () => {
-    document.body.removeChild(script)
-  }
-}, [])
 
  
 const fetchData = async () => {
@@ -103,10 +93,15 @@ const fetchData = async () => {
     setProcessingPlan(plan.id)
     try {
       const res = await api.post('/payments/create-order', { plan: plan.id })
-      const { orderId, amount, currency } = res.data.data.order
+      const { keyId, orderId, amount, currency } = res.data.data.order
+      if (!keyId || !orderId) {
+        toast.error('Checkout configuration is incomplete. Please contact support.')
+        setProcessingPlan(null)
+        return
+      }
 
       const options = {
-        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        key: keyId,
         amount: amount,
         currency: currency,
         name: 'OmniWork',
@@ -127,6 +122,8 @@ const fetchData = async () => {
             fetchData()
           } catch {
             toast.error('Payment verification failed')
+          } finally {
+            setProcessingPlan(null)
           }
         },
         prefill: {

@@ -15,8 +15,12 @@ const planDuration = {
 }
 
 const createOrder = async (userId, plan) => {
-  console.log('Razorpay instance:', razorpay)
-  console.log('Creating order for:', userId, plan)
+  const keyId = process.env.RAZORPAY_KEY_ID?.trim()
+  if (!keyId || !process.env.RAZORPAY_KEY_SECRET?.trim()) {
+    const error = new Error('Payment gateway is not configured')
+    error.statusCode = 503
+    throw error
+  }
 
   if (!planPricing[plan]) {
     const error = new Error('Invalid plan selected')
@@ -34,7 +38,6 @@ const createOrder = async (userId, plan) => {
 
       notes: { userId, plan }
     })
-    console.log('Order created:', order)          // ← log success
 
     const payment = await prisma.payment.create({
       data: {
@@ -48,6 +51,7 @@ const createOrder = async (userId, plan) => {
     })
 
     return {
+      keyId,
       orderId: order.id,
       amount: order.amount,
       currency: order.currency,
@@ -55,7 +59,7 @@ const createOrder = async (userId, plan) => {
       paymentId: payment.id
     }
   } catch (err) {
-    console.error('Razorpay order error:', err)  // ← this shows the real error
+    console.error('Razorpay order failed', err.statusCode || 500)
     throw err
   }
 }
