@@ -1,7 +1,7 @@
 import { useState, FormEvent, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { getPasswordStrength } from '../../utils/helpers'
+import { getPasswordError, getPasswordStrength } from '../../utils/helpers'
 import RegisterLeftPanel from './RegisterLeftPanel'
 
 // ── Step indicator ────────────────────────────────────────────────────────────
@@ -156,8 +156,8 @@ export default function Register() {
       setError('Passwords do not match')
       return
     }
-    if (formData.password.length < 8) {
-      setError('Password must be at least 8 characters')
+    if (passwordError) {
+      setError(passwordError)
       return
     }
     setIsLoading(true)
@@ -172,13 +172,23 @@ export default function Register() {
       setStep(2)
       setTimeout(() => navigate('/dashboard'), 1200)
     } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } }
-      setError(error.response?.data?.message || 'Registration failed. Please try again.')
+      const error = err as {
+        message?: string
+        response?: { data?: { message?: string, errors?: { msg: string }[] } }
+      }
+      setError(
+        error.response?.data?.errors?.[0]?.msg ||
+          error.response?.data?.message ||
+          (!error.response
+            ? 'Could not reach the server. Check that the backend is running and connected to the database.'
+            : 'Registration failed. Please try again.')
+      )
     } finally {
       setIsLoading(false)
     }
   }
 
+  const passwordError = getPasswordError(formData.password)
   const strength = getPasswordStrength(formData.password)
 
   // Shared input style
@@ -224,6 +234,7 @@ export default function Register() {
           background: rgba(99,91,255,0.05) !important;
         }
         .reg-input-dark::placeholder { color: rgba(226,226,240,0.28) !important; }
+        .reg-input-dark option { background: #111218; color: #f9fafb; }
       `}</style>
 
       {/* ── Left Panel ── */}
@@ -422,6 +433,7 @@ export default function Register() {
                       style={{
                         ...inputStyle,
                         appearance: 'none',
+                        colorScheme: 'dark',
                         backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
                         backgroundRepeat: 'no-repeat',
                         backgroundPosition: 'right 12px center',
@@ -655,6 +667,7 @@ export default function Register() {
                       value={formData.password}
                       onChange={handleChange}
                       placeholder="Min. 8 characters"
+                      aria-describedby="password-requirements"
                       required
                       autoComplete="new-password"
                     />
@@ -677,6 +690,11 @@ export default function Register() {
                     >
                       <EyeIcon open={showPassword} />
                     </button>
+                  </div>
+                  <div id="password-requirements" aria-live="polite" style={{ marginTop: 8, fontSize: 13, color: '#a5b4fc' }}>
+                    {formData.password
+                      ? passwordError || 'Password requirements met'
+                      : 'Use at least 8 characters, including an uppercase letter and a number.'}
                   </div>
                   {/* Strength bar */}
                   {formData.password && (

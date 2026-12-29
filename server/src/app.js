@@ -1,13 +1,14 @@
+const path = require('path')
+const dotenv = require('dotenv')
+
+dotenv.config({ path: path.resolve(__dirname, '../.env') })
+
 const express = require('express')
 const cors = require('cors')
-const dotenv = require('dotenv')
 const rateLimit = require('express-rate-limit')
 const corsOptions = require('./config/cors')
 const { errorMiddleware } = require('./middleware/error.middleware')
 const passport = require('./config/passport') // ← ADD THIS
-
-
-dotenv.config()
 
 const app = express()
 // Middleware

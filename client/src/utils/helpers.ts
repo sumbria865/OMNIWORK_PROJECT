@@ -124,6 +124,13 @@ export const isValidPassword = (password: string): boolean => {
     /[0-9]/.test(password)
 }
 
+export const getPasswordError = (password: string): string => {
+  if (Array.from(password).length < 8) return 'Password must be at least 8 characters'
+  if (!/[A-Z]/.test(password)) return 'Add an uppercase letter (A–Z)'
+  if (!/[0-9]/.test(password)) return 'Add a number (0–9)'
+  return ''
+}
+
 export const getPasswordStrength = (password: string): {
   level: number
   label: string
@@ -131,7 +138,10 @@ export const getPasswordStrength = (password: string): {
   width: string
   score: number
 } => {
-  if (!password) return { label: '', color: '', width: '0%', score: 0 }
+  if (!password) return { level: 0, label: '', color: '', width: '0%', score: 0 }
+  if (getPasswordError(password)) {
+    return { level: 1, label: 'Incomplete', color: '#fbbf24', width: '25%', score: 1 }
+  }
 
   let score = 0
   if (password.length >= 8) score++
@@ -140,8 +150,8 @@ export const getPasswordStrength = (password: string): {
   if (/[0-9]/.test(password)) score++
   if (/[^A-Za-z0-9]/.test(password)) score++
 
-  if (score <= 1) return { label: 'Weak',   color: '#ef4444', width: '25%',  score }
-  if (score === 2) return { label: 'Fair',   color: '#f59e0b', width: '50%',  score }
-  if (score === 3) return { label: 'Good',   color: '#6366f1', width: '75%',  score }
-  return               { label: 'Strong', color: '#10b981', width: '100%', score }
+  if (score <= 1) return { level: 1, label: 'Weak',   color: '#ef4444', width: '25%',  score }
+  if (score === 2) return { level: 2, label: 'Fair',   color: '#f59e0b', width: '50%',  score }
+  if (score === 3) return { level: 3, label: 'Good',   color: '#6366f1', width: '75%',  score }
+  return               { level: 4, label: 'Strong', color: '#10b981', width: '100%', score }
 }

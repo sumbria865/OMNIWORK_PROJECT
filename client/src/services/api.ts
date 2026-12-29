@@ -27,17 +27,19 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const message = error.response?.data?.message || 'Something went wrong'
     const status = error.response?.status
+    const requestUrl = error.config?.url
+    const isAuthAttempt =
+      requestUrl === '/auth/login' || requestUrl === '/auth/register'
 
-    if (status === 401) {
+    if (status === 401 && !isAuthAttempt) {
       localStorage.removeItem('token')
       localStorage.removeItem('user')
       window.location.href = '/login'
       toast.error('Session expired. Please login again.')
     } else if (status === 403) {
       toast.error('Access denied. Insufficient permissions.')
-    } else if (status === 429) {
+    } else if (status === 429 && !isAuthAttempt) {
       toast.error('Too many requests. Please slow down.')
     } else if (status >= 500) {
       toast.error('Server error. Please try again later.')

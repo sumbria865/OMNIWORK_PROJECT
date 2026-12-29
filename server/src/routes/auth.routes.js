@@ -3,11 +3,11 @@ const { register, login, getMe, logout } = require('../controllers/auth.controll
 const { registerValidator, loginValidator } = require('../validators/auth.validator')
 const { validate } = require('../middleware/validate.middleware')
 const { authMiddleware } = require('../middleware/auth.middleware')
-const { authLimiter } = require('../middleware/rateLimit.middleware')
+const { authLimiter, registrationLimiter } = require('../middleware/rateLimit.middleware')
 const passport = require('../config/passport')
 
 // Existing routes
-router.post('/register', authLimiter, registerValidator, validate, register)
+router.post('/register', registrationLimiter, registerValidator, validate, register)
 router.post('/login', authLimiter, loginValidator, validate, login)
 router.get('/me', authMiddleware, getMe)
 router.post('/logout', authMiddleware, logout)

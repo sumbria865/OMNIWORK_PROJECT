@@ -80,7 +80,8 @@ function ParticleCanvas() {
         if (p.y > canvas.height) p.y = 0;
         const op = p.opacity * (0.55 + 0.45 * Math.sin(p.pulse));
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r + Math.sin(p.pulse) * 0.4, 0, Math.PI * 2);
+        const radius = Math.max(0, p.r + Math.sin(p.pulse) * 0.4);
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(99,91,255,${op})`;
         ctx.fill();
       });

@@ -24,8 +24,16 @@ export default function Login() {
       await login(formData.email, formData.password)
       navigate('/dashboard')
     } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } }
-      setError(error.response?.data?.message || 'Login failed. Please try again.')
+      const error = err as {
+        message?: string
+        response?: { data?: { message?: string } }
+      }
+      setError(
+        error.response?.data?.message ||
+          (!error.response
+            ? 'Could not reach the server. Check that the backend is running and connected to the database.'
+            : 'Login failed. Please try again.')
+      )
     } finally {
       setIsLoading(false)
     }
